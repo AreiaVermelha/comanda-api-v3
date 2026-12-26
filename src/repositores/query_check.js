@@ -166,15 +166,20 @@ const query_update_close_check_by_id = (pay_form, check_id) => {
     return new Promise((resolve, reject) => {
         const sql = `
             UPDATE comanda_menu.check c
-            SET status = 0, pay_form = ?
+            SET 
+                status = 0, 
+                pay_form = ?,
+                total_value = CASE
+                    WHEN ? = 'cash' THEN total_value * 0.90
+                    ELSE total_value
+                END
             WHERE c.check_id = ?;`;
 
-        pool.query(sql, [pay_form, check_id], (err, result) => {
+        pool.query(sql, [pay_form, pay_form, check_id], (err, result) => {
             if (err) {
-
                 reject(err);
                 return;
-            };
+            }
 
             resolve(result);
         });
